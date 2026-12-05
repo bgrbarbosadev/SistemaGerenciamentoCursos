@@ -6,3 +6,12 @@ export function rotaOriginal(url: string) {
   endereco.searchParams.delete('__rota');
   return `/api/${rota}${endereco.search}`;
 }
+
+/**
+ * Devolve ao pedido o endereço original. A Vercel também entrega os parâmetros já lidos em `query`,
+ * ainda com o "__rota": sem a propriedade, o Express volta a lê-los do endereço corrigido.
+ */
+export function restaurarPedido(pedido: { url?: string }) {
+  pedido.url = rotaOriginal(pedido.url ?? '/');
+  Reflect.deleteProperty(pedido, 'query');
+}

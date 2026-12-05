@@ -2,7 +2,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { descreverFalha } from './falha';
-import { rotaOriginal } from './rota';
+import { restaurarPedido } from './rota';
 
 type Tratador = (requisicao: IncomingMessage, resposta: ServerResponse) => void;
 
@@ -25,7 +25,7 @@ export async function manipulador(requisicao: IncomingMessage, resposta: ServerR
     pronto = undefined;
     throw erro;
   });
-  requisicao.url = rotaOriginal(requisicao.url ?? '/');
+  restaurarPedido(requisicao);
   let tratar: Tratador;
   try {
     tratar = await pronto;
