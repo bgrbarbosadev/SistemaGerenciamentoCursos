@@ -1,9 +1,7 @@
 // Entrada na Vercel: o sistema roda como uma função, e as telas são entregues como arquivos estáticos.
-import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { AppModule } from './app.module';
-import { configurarApp } from './app.setup';
+import { descreverFalha } from './falha';
 import { rotaOriginal } from './rota';
 
 type Tratador = (requisicao: IncomingMessage, resposta: ServerResponse) => void;
@@ -11,6 +9,10 @@ type Tratador = (requisicao: IncomingMessage, resposta: ServerResponse) => void;
 let pronto: Promise<Tratador> | undefined;
 
 async function criar(): Promise<Tratador> {
+  // Carregados aqui porque a configuração é validada na carga do módulo, e a falha precisa ser capturada.
+  const { NestFactory } = await import('@nestjs/core');
+  const { AppModule } = await import('./app.module');
+  const { configurarApp } = await import('./app.setup');
   const app = await NestFactory.create<NestExpressApplication>(AppModule, { abortOnError: false });
   configurarApp(app);
   await app.init();
@@ -24,5 +26,14 @@ export async function manipulador(requisicao: IncomingMessage, resposta: ServerR
     throw erro;
   });
   requisicao.url = rotaOriginal(requisicao.url ?? '/');
-  (await pronto)(requisicao, resposta);
+  let tratar: Tratador;
+  try {
+    tratar = await pronto;
+  } catch (erro) {
+    console.error(erro);
+    resposta.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+    resposta.end(JSON.stringify({ statusCode: 500, message: `O servidor não iniciou: ${descreverFalha(erro)}` }));
+    return;
+  }
+  tratar(requisicao, resposta);
 }
