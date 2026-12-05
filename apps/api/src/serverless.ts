@@ -4,6 +4,7 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AppModule } from './app.module';
 import { configurarApp } from './app.setup';
+import { rotaOriginal } from './rota';
 
 type Tratador = (requisicao: IncomingMessage, resposta: ServerResponse) => void;
 
@@ -22,5 +23,6 @@ export async function manipulador(requisicao: IncomingMessage, resposta: ServerR
     pronto = undefined;
     throw erro;
   });
+  requisicao.url = rotaOriginal(requisicao.url ?? '/');
   (await pronto)(requisicao, resposta);
 }

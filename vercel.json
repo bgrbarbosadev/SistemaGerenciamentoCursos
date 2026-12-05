@@ -12,7 +12,7 @@
     }
   },
   "rewrites": [
-    { "source": "/api/:caminho*", "destination": "/api" },
+    { "source": "/api/(.*)", "destination": "/api/index?__rota=$1" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
