@@ -47,15 +47,15 @@ export function Grade<T>({ itens, chave, rotuloBusca, textoBusca, situacao, prin
       {filtrados && (
         <>
           <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-200 text-slate-700">
+            <table className="w-full text-left text-sm max-sm:block">
+              <thead className="bg-slate-200 text-slate-700 max-sm:hidden">
                 <tr>
                   <th className="px-2 py-2">{principal.titulo}</th>
                   {colunas.map((c) => <th key={c.titulo} className="hidden px-2 py-2 sm:table-cell">{c.titulo}</th>)}
                   {acoes.length > 0 && <th className="px-2 py-2">Ações</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-slate-200 max-sm:block">
                 {visiveis.map((item) => (
                   <LinhaGrade key={chave(item)} item={item} chave={chave(item)} principal={principal} colunas={colunas} acoes={acoes}
                     ocupado={ocupado} executar={(acao, alvo) => void executar(() => acao.executar!(alvo))} />
