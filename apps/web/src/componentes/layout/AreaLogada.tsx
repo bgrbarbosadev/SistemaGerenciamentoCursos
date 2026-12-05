@@ -23,7 +23,7 @@ export function AreaLogada() {
   if (usuario.trocarSenha) return <TrocarSenha usuario={usuario} concluir={setUsuario} sair={sair} />;
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className="min-h-screen lg:flex">
       <MenuLateral usuario={usuario} sair={sair} />
       <main className="mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-4 self-start p-4 md:py-8 lg:px-4 xl:px-8 print:max-w-none print:p-0">
         <Outlet context={usuario} />

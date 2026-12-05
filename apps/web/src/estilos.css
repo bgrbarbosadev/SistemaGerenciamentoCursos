@@ -76,6 +76,8 @@
 
   /* Menu: preto, separado por um filete, com o item atual em dourado. */
   html.escuro aside { border-right: 1px solid #222226; }
+  html.escuro .barra-topo { border-bottom: 1px solid #222226; }
+  html.escuro .barra-topo a > span:first-child { color: var(--dourado-claro); }
   html.escuro aside nav a:hover, html.escuro aside nav button:hover { background: #17171a; color: var(--dourado-claro); }
   html.escuro aside nav a.bg-white { background: #221d13; color: var(--dourado-claro); box-shadow: inset 3px 0 0 var(--dourado); }
   html.escuro aside a > span:first-child { color: var(--dourado-claro); }
