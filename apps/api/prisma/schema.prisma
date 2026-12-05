@@ -1,0 +1,216 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum SituacaoTurma {
+  ABERTA
+  ENCERRADA
+}
+
+enum SituacaoMatricula {
+  CURSANDO
+  CONCLUIDO
+  DESISTENTE
+}
+
+enum TipoConteudo {
+  TEXTO
+  ARQUIVO
+  VIDEO
+  EXERCICIO
+}
+
+enum FinalidadeToken {
+  PRIMEIRO_ACESSO
+  RECUPERACAO
+}
+
+enum SituacaoEnvio {
+  PENDENTE
+  ENVIADO
+  FALHOU
+}
+
+model Pessoa {
+  id                 String      @id @default(uuid())
+  nomeCompleto       String
+  email              String      @unique
+  telefone           String
+  telefoneWhatsapp   Boolean     @default(false)
+  logradouro         String?
+  numero             String?
+  complemento        String?
+  bairro             String?
+  cidade             String?
+  uf                 String?
+  cep                String?
+  ministerio         String?
+  dataNascimento     DateTime?
+  responsavelNome    String?
+  responsavelContato String?
+  consentimentoEm    DateTime?
+  ehAluno            Boolean     @default(false)
+  ehProfessor        Boolean     @default(false)
+  ativo              Boolean     @default(true)
+  criadoEm           DateTime    @default(now())
+  atualizadoEm       DateTime    @updatedAt
+  usuario            Usuario?
+  turmasLecionadas   Turma[]
+  matriculas         Matricula[]
+}
+
+model Usuario {
+  id           String              @id @default(uuid())
+  pessoaId     String              @unique
+  pessoa       Pessoa              @relation(fields: [pessoaId], references: [id])
+  email        String              @unique
+  senhaHash    String?
+  /// Senha provisória: no próximo acesso o sistema exige uma nova.
+  trocarSenha  Boolean             @default(false)
+  ehSecretaria Boolean             @default(false)
+  versaoSessao Int                 @default(0)
+  tokens       TokenAcesso[]
+  recados      Recado[]
+  alteracoes   RegistroAlteracao[]
+}
+
+model TokenAcesso {
+  id         String          @id @default(uuid())
+  usuarioId  String
+  usuario    Usuario         @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  codigoHash String          @unique
+  finalidade FinalidadeToken
+  expiraEm   DateTime
+  usadoEm    DateTime?
+}
+
+model Curso {
+  id               String         @id @default(uuid())
+  nome             String         @unique
+  descricao        String?
+  frequenciaMinima Int
+  ativo            Boolean        @default(true)
+  turmas           Turma[]
+  preRequisitos    PreRequisito[] @relation("curso")
+  exigidoPor       PreRequisito[] @relation("exigido")
+}
+
+model PreRequisito {
+  cursoId   String
+  exigidoId String
+  curso     Curso  @relation("curso", fields: [cursoId], references: [id], onDelete: Cascade)
+  exigido   Curso  @relation("exigido", fields: [exigidoId], references: [id])
+
+  @@id([cursoId, exigidoId])
+}
+
+model Turma {
+  id            String        @id @default(uuid())
+  cursoId       String
+  curso         Curso         @relation(fields: [cursoId], references: [id])
+  professorId   String
+  professor     Pessoa        @relation(fields: [professorId], references: [id])
+  semestre      Int
+  ano           Int
+  situacao      SituacaoTurma @default(ABERTA)
+  dataConclusao DateTime?
+  matriculas    Matricula[]
+  aulas         Aula[]
+  conteudos     Conteudo[]
+  recados       Recado[]
+
+  @@unique([cursoId, ano, semestre])
+}
+
+model Matricula {
+  id        String            @id @default(uuid())
+  turmaId   String
+  turma     Turma             @relation(fields: [turmaId], references: [id])
+  pessoaId  String
+  pessoa    Pessoa            @relation(fields: [pessoaId], references: [id])
+  data      DateTime          @default(now())
+  situacao  SituacaoMatricula @default(CURSANDO)
+  presencas Presenca[]
+  envios    EnvioEmail[]
+
+  @@unique([turmaId, pessoaId])
+}
+
+model Aula {
+  id        String     @id @default(uuid())
+  turmaId   String
+  turma     Turma      @relation(fields: [turmaId], references: [id])
+  data      DateTime
+  presencas Presenca[]
+
+  @@unique([turmaId, data])
+}
+
+model Presenca {
+  aulaId      String
+  matriculaId String
+  presente    Boolean
+  aula        Aula      @relation(fields: [aulaId], references: [id], onDelete: Cascade)
+  matricula   Matricula @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+
+  @@id([aulaId, matriculaId])
+}
+
+model Arquivo {
+  id           String     @id @default(uuid())
+  nomeOriginal String
+  tipo         String
+  tamanho      Int
+  chave        String     @unique
+  conteudos    Conteudo[]
+}
+
+model Conteudo {
+  id        String       @id @default(uuid())
+  turmaId   String
+  turma     Turma        @relation(fields: [turmaId], references: [id])
+  titulo    String
+  tipo      TipoConteudo
+  texto     String?
+  link      String?
+  arquivoId String?
+  arquivo   Arquivo?     @relation(fields: [arquivoId], references: [id])
+}
+
+model Recado {
+  id       String       @id @default(uuid())
+  turmaId  String
+  turma    Turma        @relation(fields: [turmaId], references: [id])
+  autorId  String
+  autor    Usuario      @relation(fields: [autorId], references: [id])
+  titulo   String
+  mensagem String
+  data     DateTime     @default(now())
+  envios   EnvioEmail[]
+}
+
+model EnvioEmail {
+  recadoId    String
+  matriculaId String
+  situacao    SituacaoEnvio @default(PENDENTE)
+  data        DateTime      @default(now())
+  recado      Recado        @relation(fields: [recadoId], references: [id], onDelete: Cascade)
+  matricula   Matricula     @relation(fields: [matriculaId], references: [id], onDelete: Cascade)
+
+  @@id([recadoId, matriculaId])
+}
+
+model RegistroAlteracao {
+  id         String   @id @default(uuid())
+  usuarioId  String
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id])
+  acao       String
+  entidade   String
+  registroId String
+  data       DateTime @default(now())
+}

@@ -1,0 +1,29 @@
+{
+  "name": "gestao-cursos",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:migrate": "npm run db:migrate -w api",
+    "db:seed": "npm run db:seed -w api",
+    "db:seed:demo": "npm run db:seed:demo -w api",
+    "db:seed:2026": "npm run db:seed:2026 -w api",
+    "db:seed:iniciacao": "npm run db:seed:iniciacao -w api",
+    "db:seed:conteudo": "npm run db:seed:conteudo -w api",
+    "db:seed:senhas": "npm run db:seed:senhas -w api",
+    "test:e2e": "npm run test:e2e -w api",
+    "dev:api": "npm run dev -w api",
+    "dev:web": "npm run dev -w web",
+    "build": "npm run build --workspaces",
+    "test": "npm run test -w api",
+    "start": "npm run start -w api",
+    "db:deploy": "npm run db:deploy -w api",
+    "email:teste": "npm run email:teste -w api --",
+    "backup": "node scripts/backup.mjs",
+    "restaurar": "node scripts/restaurar.mjs"
+  }
+}

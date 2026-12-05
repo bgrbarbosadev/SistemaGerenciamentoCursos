@@ -1,0 +1,12 @@
+node_modules/
+dist/
+uploads/
+e2e-uploads/
+e2e-backups/
+.env
+*.db
+*.db-journal
+*.log
+*.tsbuildinfo
+backups/
+restaurado/

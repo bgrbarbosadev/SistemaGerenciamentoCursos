@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@layer components {
+  .campo { @apply mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base; }
+  .botao { @apply w-full rounded-md bg-blue-900 px-4 py-2.5 font-medium text-white disabled:opacity-60; }
+  a.botao { @apply text-center; }
+  .botao-secundario { @apply w-full rounded-md border border-blue-900 px-4 py-2.5 font-medium text-blue-900 disabled:opacity-60; }
+  .ligacao { @apply text-blue-900 underline; }
+  .aviso-campo { @apply mt-1 block w-full text-sm font-medium text-red-700; }
+  .campo[aria-invalid='true'] { @apply border-red-600; }
+  /* Formulários de cadastro: o texto já aparece como será gravado. */
+  .cadastro .campo:not([type='email'], [type='url']) { text-transform: uppercase; }
+}
+
+/* Avisos do topo: descem ao aparecer e a barra marca o tempo. */
+.entrada-aviso { animation: entrada-aviso 0.2s ease-out; }
+.barra-aviso { transform-origin: left; animation: tempo-aviso linear forwards; }
+@keyframes entrada-aviso { from { opacity: 0; transform: translateY(-1rem); } }
+@keyframes tempo-aviso { to { transform: scaleX(0); } }
+
+/* Impressão e "salvar como PDF": mantém as cores das barras e usa margens de folha. */
+@page { margin: 12mm; }
+@media print { * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+
+/* Opção marcada na escolha de tema (fica sobre o azul do menu nos dois temas). */
+.tema-marcado { background: #fff; color: #172554; }
+
+/* Fonte do tema preto, servida pelo próprio sistema (licença em public/fontes). */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fontes/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/*
+ * Tema preto com detalhes em dourado. Em vez de repetir classes em cada tela, troca as cores usadas por elas.
+ * Vale só na tela: impressão e "salvar como PDF" continuam claras.
+ */
+@media screen {
+  html.escuro {
+    color-scheme: dark;
+    --dourado: #d9b26a;
+    --dourado-claro: #ebcb8b;
+    --tinta: #17120a; /* texto sobre o dourado */
+    --superficie: #131315;
+    --color-slate-50: #080809;
+    --color-slate-100: #1b1b1e;
+    --color-slate-200: #27272b;
+    --color-slate-300: #38383e;
+    --color-slate-400: #74747d;
+    --color-slate-500: #9b9ba4;
+    --color-slate-600: #b5b5bd;
+    --color-slate-700: #cfced4;
+    --color-slate-800: #e5e3e6;
+    --color-slate-900: #f3f0ea;
+    --color-blue-50: #221d13;
+    --color-blue-100: #332a17;
+    --color-blue-200: #a9a49a; /* textos de apoio do menu */
+    --color-blue-950: #000000; /* menu e cabeçalhos */
+    --color-amber-50: #231b08;
+    --color-amber-300: #5f4a14;
+    --color-amber-900: #f8dc8a;
+    --color-green-100: #0f2c1c;
+    --color-green-800: #8ee6ae;
+    --color-red-50: #2e1316;
+    --color-red-100: #40181c;
+    --color-red-800: #fecaca;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    accent-color: var(--dourado);
+  }
+
+  html.escuro h1, html.escuro h2, html.escuro h3 { letter-spacing: -0.015em; }
+  html.escuro ::selection { background: var(--dourado); color: var(--tinta); }
+  html.escuro :focus-visible { outline: 2px solid var(--dourado); outline-offset: 2px; }
+
+  /* Menu: preto, separado por um filete, com o item atual em dourado. */
+  html.escuro aside { border-right: 1px solid #222226; }
+  html.escuro aside nav a:hover, html.escuro aside nav button:hover { background: #17171a; color: var(--dourado-claro); }
+  html.escuro aside nav a.bg-white { background: #221d13; color: var(--dourado-claro); box-shadow: inset 3px 0 0 var(--dourado); }
+  html.escuro aside a > span:first-child { color: var(--dourado-claro); }
+  html.escuro .tema-marcado { background: var(--dourado); color: var(--tinta); }
+
+  /* Superfícies e campos. */
+  html.escuro .bg-white:not(aside nav a),
+  html.escuro .odd\:bg-white:nth-child(odd),
+  html.escuro .disabled\:hover\:bg-white:disabled:hover { background-color: var(--superficie); }
+  html.escuro .campo { background-color: #0f0f11; }
+  html.escuro .campo:focus { border-color: var(--dourado); outline: 1px solid var(--dourado); outline-offset: 0; }
+  html.escuro thead { color: var(--dourado-claro); }
+  html.escuro dialog { border: 1px solid #2f2f35; }
+  html.escuro dialog::backdrop { background: rgb(0 0 0 / 0.78); }
+
+  /* Textos e ligações. */
+  html.escuro .text-blue-900,
+  html.escuro .ligacao,
+  html.escuro .botao-secundario { color: var(--dourado-claro); }
+  html.escuro .text-blue-950:not(aside nav a) { color: #f3f0ea; }
+  html.escuro .text-red-700,
+  html.escuro .aviso-campo { color: #fca5a5; }
+
+  /* Botões: o principal é dourado cheio; o secundário, só o contorno. */
+  html.escuro .border-blue-900,
+  html.escuro .botao-secundario { border-color: #77603180; }
+  html.escuro .botao-secundario:hover:not(:disabled) { background-color: #221d13; border-color: var(--dourado); }
+  html.escuro .bg-blue-900,
+  html.escuro .botao:not(.botao-secundario) { background-color: var(--dourado); color: var(--tinta); font-weight: 600; }
+  html.escuro .bg-blue-900:hover:not(:disabled),
+  html.escuro .botao:not(.botao-secundario):hover:not(:disabled),
+  html.escuro button.hover\:bg-blue-900:hover { background-color: var(--dourado-claro); color: var(--tinta); }
+  html.escuro .bg-blue-100.text-blue-900 { color: var(--dourado-claro); }
+
+  html.escuro .barra-serie { background-color: var(--dourado); }
+
+}
