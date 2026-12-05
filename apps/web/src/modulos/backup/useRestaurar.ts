@@ -1,6 +1,6 @@
 import { useEnvio } from '../../hooks/useEnvio';
-import { api } from '../../servicos/api';
 import { confirmar } from '../../servicos/confirmar';
+import { enviarComArquivo } from '../../servicos/envio';
 
 export function useRestaurar() {
   return useEnvio(async (_, formulario) => {
@@ -12,10 +12,10 @@ export function useRestaurar() {
     });
     if (!sim) return;
     if (!formulario.get('senha')) formulario.delete('senha');
-    const { copiaAnterior } = await api<{ copiaAnterior: string }>('/backup/restaurar', formulario);
+    const { copiaAnterior } = await enviarComArquivo<{ copiaAnterior: string }>('/backup/restaurar', formulario, 'backup');
     await confirmar({
       titulo: 'Backup restaurado',
-      mensagem: `Entre novamente, com o e-mail e a senha que valiam na data do backup. O estado anterior foi guardado no arquivo ${copiaAnterior}, na pasta de backups do servidor.`,
+      mensagem: `Entre novamente, com o e-mail e a senha que valiam na data do backup. O estado anterior foi guardado no arquivo ${copiaAnterior}, junto dos backups do servidor.`,
       acao: 'Ir para o login',
       cancelar: null,
     });

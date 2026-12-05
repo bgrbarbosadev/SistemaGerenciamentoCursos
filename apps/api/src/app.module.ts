@@ -14,6 +14,7 @@ import { CertificadoModule } from './modules/certificado/certificado.module';
 import { EnderecoModule } from './modules/endereco/endereco.module';
 import { PainelModule } from './modules/painel/painel.module';
 import { BackupModule } from './modules/backup/backup.module';
+import { EnvioModule } from './modules/envio/envio.module';
 import { SecurityModule } from './security/security.module';
 
 @Module({
@@ -34,6 +35,7 @@ import { SecurityModule } from './security/security.module';
     PainelModule,
     EnderecoModule,
     BackupModule,
+    EnvioModule,
   ],
 })
 export class AppModule {}

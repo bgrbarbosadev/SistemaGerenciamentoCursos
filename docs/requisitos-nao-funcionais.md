@@ -18,7 +18,7 @@ Sistema novo para gerir os cursos da Escola de Capacitação Ministerial. Este d
 | Telas | React com Vite |
 | Interface | Tailwind CSS + shadcn/ui, responsiva |
 | Celular | Aplicativo web instalável (PWA), sem lojas de aplicativos |
-| Banco | Prisma. SQLite no desenvolvimento; produção a definir (provavelmente PostgreSQL) |
+| Banco | PostgreSQL com Prisma |
 | Login | Módulo security próprio, com perfis secretaria, professor e aluno |
 | Arquivos | Interface única de armazenamento compatível com S3 |
 | Certificados | PDF gerado sob demanda (não ocupa armazenamento) |

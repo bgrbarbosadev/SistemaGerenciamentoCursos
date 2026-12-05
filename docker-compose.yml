@@ -1,0 +1,21 @@
+# Banco PostgreSQL do desenvolvimento e dos testes. Uso: npm run banco
+name: gestao-cursos
+services:
+  banco:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: cursos
+      # Senha só do desenvolvimento: a porta abre apenas para o próprio computador.
+      POSTGRES_PASSWORD: cursos
+      POSTGRES_DB: cursos
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U cursos']
+      interval: 2s
+      retries: 30
+volumes:
+  dados:

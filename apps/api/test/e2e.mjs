@@ -1,18 +1,19 @@
-// Teste ponta a ponta com um banco SQLite temporário. Rodar com: npm run test:e2e
+// Teste ponta a ponta em um esquema temporário do PostgreSQL. Rodar com: npm run banco e npm run test:e2e
 import { execSync, spawn } from 'node:child_process';
 import { readdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 
 const api = fileURLToPath(new URL('..', import.meta.url));
+const banco = 'postgresql://cursos:cursos@127.0.0.1:5433/cursos?schema=e2e';
 const env = {
   ...process.env,
-  DATABASE_URL: 'file:./e2e.db', JWT_SECRET: 'x'.repeat(48), APP_URL: 'http://localhost:5173',
+  DATABASE_URL: banco, DATABASE_URL_UNPOOLED: banco, BLOB_READ_WRITE_TOKEN: '', JWT_SECRET: 'x'.repeat(48), APP_URL: 'http://localhost:5173',
   PORT: '3999', NODE_ENV: 'development', SMTP_URL: '', ARMAZENAMENTO_DIR: './e2e-uploads', CEP_URL: 'http://127.0.0.1:3998', BACKUP_DIR: './e2e-backups', BACKUP_SENHA: '',
   SECRETARIA_NOME: 'Teste Secretaria', SECRETARIA_EMAIL: 'secretaria@exemplo.test',
 };
 const limpar = () => {
-  rmSync(`${api}/prisma/e2e.db`, { force: true });
+  execSync(`npx prisma db execute --url "${banco}" --stdin`, { cwd: api, env, input: 'DROP SCHEMA IF EXISTS e2e CASCADE;', stdio: ['pipe', 'pipe', 'pipe'] });
   rmSync(`${api}/e2e-uploads`, { recursive: true, force: true });
   rmSync(`${api}/e2e-backups`, { recursive: true, force: true });
 };

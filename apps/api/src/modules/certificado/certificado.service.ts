@@ -1,5 +1,6 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { ArmazenamentoService } from '../../commons/armazenamento/armazenamento.service';
 import { EmailService } from '../../commons/email/email.service';
 import { paraTexto } from '../../commons/validadores/datas';
 import type { Env } from '../../config/env';
@@ -27,6 +28,7 @@ export class CertificadoService {
     private readonly repository: CertificadoRepository,
     private readonly email: EmailService,
     private readonly config: ConfigService<Env, true>,
+    private readonly armazenamento: ArmazenamentoService,
   ) {}
 
   /** Envia o PDF em anexo: a um aluno ou a todos os aprovados da turma. */
@@ -70,8 +72,9 @@ export class CertificadoService {
 
   /** Todo certificado, baixado, impresso ou enviado, sai daqui já assinado. */
   private async gerar(dados: CertificadoRespostaDto) {
-    const assinaturas = await carregarAssinaturas(this.config.get('ARMAZENAMENTO_DIR', { infer: true }), (variavel) =>
-      this.config.get(variavel, { infer: true }),
+    const assinaturas = await carregarAssinaturas(
+      (chave) => this.armazenamento.lerTudo(chave),
+      (variavel) => this.config.get(variavel, { infer: true }),
     );
     return gerarCertificado(dados, assinaturas);
   }

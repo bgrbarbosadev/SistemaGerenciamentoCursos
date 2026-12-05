@@ -2,19 +2,24 @@ import {
   Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, StreamableFile, UploadedFile, UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
+import { EnviosService } from '../../commons/armazenamento/envios.service';
 import { UsuarioAtual } from '../../security/decorators/usuario-atual.decorator';
 import type { UsuarioAutenticado } from '../../security/usuario.entity';
 import { responderTurma } from '../turma/dtos/turma-resposta.dto';
 import { ConteudoService } from './conteudo.service';
 import { responderConteudo } from './dtos/conteudo-resposta.dto';
 import { CopiarConteudoDto } from './dtos/copiar-conteudo.dto';
+import { CriarConteudoDto } from './dtos/criar-conteudo.dto';
 import { SalvarConteudoDto } from './dtos/salvar-conteudo.dto';
 import { TAMANHO_MAXIMO } from './regras';
 
 /** Aberto a qualquer usuário logado; o service confere o vínculo com a turma. */
 @Controller()
 export class ConteudoController {
-  constructor(private readonly service: ConteudoService) {}
+  constructor(
+    private readonly service: ConteudoService,
+    private readonly envios: EnviosService,
+  ) {}
 
   @Get('turmas/:turmaId/conteudos')
   async listar(@Param('turmaId', ParseUUIDPipe) turmaId: string, @UsuarioAtual() usuario: UsuarioAutenticado) {
@@ -25,12 +30,13 @@ export class ConteudoController {
   @UseInterceptors(FileInterceptor('arquivo', { limits: { fileSize: TAMANHO_MAXIMO, files: 1 } }))
   async criar(
     @Param('turmaId', ParseUUIDPipe) turmaId: string,
-    @Body() dto: SalvarConteudoDto,
+    @Body() { chaveEnvio, nomeArquivo, ...dto }: CriarConteudoDto,
     @UploadedFile() arquivo: Express.Multer.File | undefined,
     @UsuarioAtual() usuario: UsuarioAutenticado,
   ) {
     // O nome chega em latin1; sem a conversão, os acentos se perdem.
-    const enviado = arquivo ? { nome: Buffer.from(arquivo.originalname, 'latin1').toString('utf8'), dados: arquivo.buffer } : null;
+    let enviado = arquivo ? { nome: Buffer.from(arquivo.originalname, 'latin1').toString('utf8'), dados: arquivo.buffer } : null;
+    if (!enviado && chaveEnvio) enviado = { nome: nomeArquivo ?? '', dados: await this.envios.receber(chaveEnvio, usuario.id, TAMANHO_MAXIMO) };
     return responderConteudo(await this.service.criar(turmaId, dto, enviado, usuario));
   }
 

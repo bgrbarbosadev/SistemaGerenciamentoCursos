@@ -1,11 +1,11 @@
 # Guia de publicação: computador da igreja
 
-Este é o caminho que o projeto atende hoje, com SQLite e arquivos em disco. A nuvem (Vercel) ainda exige as adaptações listadas nas [pendências](validacao.md#pendências-conhecidas).
+Para rodar o sistema em um computador próprio, com PostgreSQL e arquivos em disco. Para a nuvem, ver [Publicação na Vercel](publicacao-vercel.md).
 
 ## Antes de começar
 
 - Computador sempre ligado, com nobreak e internet estável.
-- Node.js 22 ou superior.
+- Node.js 22 e um servidor PostgreSQL 15 ou superior.
 - Um endereço **HTTPS**. Sem ele o login não funciona fora do próprio computador. Opção prevista: Cloudflare Tunnel, que requer domínio próprio.
 - Um serviço de e-mail com SMTP (conferir o limite diário do plano gratuito).
 
@@ -33,7 +33,7 @@ Definir no `.env` uma `BACKUP_SENHA` com ao menos 12 caracteres e **guardá-la f
 
 O backup também pode ser feito e baixado pela secretaria no item **Backup** do menu. Na mesma tela, **Restaurar backup** substitui os dados atuais pelos de um arquivo escolhido no computador, depois de guardar uma cópia do estado atual com a mesma senha.
 
-Gera um arquivo criptografado com o banco e os arquivos em `BACKUP_DIR` e mantém os 30 mais recentes. Aponte `BACKUP_DIR` para outro disco ou para uma pasta sincronizada.
+Gera um arquivo criptografado com o banco e os anexos em `BACKUP_DIR` e mantém os 30 mais recentes (`BACKUP_MANTER`). Aponte `BACKUP_DIR` para outro disco ou para uma pasta sincronizada.
 
 Agendamento diário (Prompt de Comando como administrador):
 
@@ -41,9 +41,9 @@ Agendamento diário (Prompt de Comando como administrador):
 
 ### Restauração (testar a cada 3 meses)
 
-    npm run restaurar -- caminho\do\backup.bin restaurado
+Teste em uma instalação separada, com banco vazio. O comando **substitui todos os dados** do banco configurado no `.env`, depois de guardar uma cópia do estado atual:
 
-Cria a pasta com `banco.db` e `uploads`, sem alterar o sistema em uso. Para substituir: parar o sistema, guardar os atuais, copiar `banco.db` sobre o arquivo indicado em `DATABASE_URL` (relativo a `apps/api/prisma`) e `uploads` para `ARMAZENAMENTO_DIR`. Depois de conferir, apagar a pasta restaurada, que não é criptografada.
+    npm run restaurar -- caminho\do\backup.bin --confirmar
 
 ## Atualização
 

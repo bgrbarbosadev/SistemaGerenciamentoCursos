@@ -104,6 +104,5 @@ Sem SMTP, os e-mails aparecem no terminal da API.
 | Outros usuários da secretaria | Não há tela para criá-los; só o `npm run db:seed` |
 | Modelo do certificado | Genérico, aguardando o modelo da igreja |
 | Ícone do aplicativo | Genérico (cruz), aguardando o logotipo |
-| Banco definitivo | A definir |
-| Publicação na nuvem (Vercel) | Exige PostgreSQL, armazenamento compatível com S3 e adaptações ainda não feitas |
+| Publicação na nuvem (Vercel) | Preparada; falta publicar e conferir lá, inclusive o envio de anexos e o backup no Vercel Blob |
 | Dependências | Revisar os alertas de `npm audit` antes de publicar |

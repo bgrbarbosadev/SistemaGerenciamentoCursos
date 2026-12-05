@@ -15,7 +15,9 @@
     "db:seed:conteudo": "nest build && node dist/seed-conteudo.js",
     "db:seed:senhas": "nest build && node dist/seed-senhas.js",
     "db:deploy": "prisma migrate deploy",
-    "email:teste": "nest build && node dist/email-teste.js"
+    "email:teste": "nest build && node dist/email-teste.js",
+    "backup": "nest build && node dist/backup-cli.js criar",
+    "restaurar": "nest build && node dist/backup-cli.js restaurar"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.12",
@@ -25,6 +27,7 @@
     "@nestjs/platform-express": "^11.2.12",
     "@nestjs/throttler": "^6.8.0",
     "@prisma/client": "^6.19.3",
+    "@vercel/blob": "^2.9.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",

@@ -5,7 +5,7 @@
     "apps/*"
   ],
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
     "db:migrate": "npm run db:migrate -w api",
@@ -23,7 +23,10 @@
     "start": "npm run start -w api",
     "db:deploy": "npm run db:deploy -w api",
     "email:teste": "npm run email:teste -w api --",
-    "backup": "node scripts/backup.mjs",
-    "restaurar": "node scripts/restaurar.mjs"
+    "backup": "npm run backup -w api",
+    "restaurar": "npm run restaurar -w api --",
+    "banco": "docker compose up -d --wait",
+    "migrar:sqlite": "npm run build -w api && node scripts/migrar-sqlite.mjs",
+    "vercel-build": "npm run build && node scripts/vercel-migrar.mjs"
   }
 }

@@ -1,6 +1,7 @@
 import { useEnvio } from '../../hooks/useEnvio';
 import { api } from '../../servicos/api';
 import { avisar } from '../../servicos/avisar';
+import { enviarComArquivo } from '../../servicos/envio';
 import type { Conteudo } from '../../tipos';
 
 const MAXIMO = 20 * 1024 * 1024;
@@ -16,7 +17,7 @@ export function useSalvarConteudo(turmaId: string, conteudo: Conteudo | undefine
         if (!arquivo.name) formulario.delete('arquivo');
       }
       for (const nome of ['texto', 'link']) if (!formulario.get(nome)) formulario.delete(nome);
-      await api(`/turmas/${turmaId}/conteudos`, formulario);
+      await enviarComArquivo(`/turmas/${turmaId}/conteudos`, formulario, 'conteudo');
     }
     avisar('Conteúdo salvo.');
     concluir();

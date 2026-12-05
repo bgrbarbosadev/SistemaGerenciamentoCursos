@@ -58,9 +58,9 @@ modules/curso/
 | Camada | Escolha |
 |---|---|
 | Servidor | NestJS com TypeScript |
-| Banco | Prisma, usado dentro dos repositories. SQLite no desenvolvimento |
+| Banco | Prisma, usado dentro dos repositories. PostgreSQL |
 | Telas | React com Vite, instalável no celular (PWA) |
 
 O NestJS já organiza o código em módulos, controllers, services e DTOs. O login fica no módulo security.
 
-A confirmar antes da publicação: a Vercel publica aplicações NestJS, mas não foi verificado como publicar as telas no mesmo projeto.
+Na Vercel, as telas são arquivos estáticos e o servidor é uma função (`api/index.js`); ver [Publicação na Vercel](publicacao-vercel.md).

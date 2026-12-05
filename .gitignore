@@ -10,3 +10,9 @@ e2e-backups/
 *.tsbuildinfo
 backups/
 restaurado/
+# Pasta local da Vercel
+.vercel/
+# Variáveis de ambiente, exceto os exemplos
+.env.*
+!.env.example
+!.env.producao.example

@@ -20,14 +20,20 @@ export function configurarApp(app: NestExpressApplication) {
   app.use(
     helmet({
       contentSecurityPolicy: {
-        directives: { 'frame-src': ["'self'", 'blob:', 'https://www.youtube-nocookie.com'], 'upgrade-insecure-requests': null },
+        directives: {
+          'frame-src': ["'self'", 'blob:', 'https://www.youtube-nocookie.com'],
+          // Envio direto de arquivos ao Vercel Blob.
+          'connect-src': ["'self'", 'https://vercel.com', 'https://*.blob.vercel-storage.com'],
+          'upgrade-insecure-requests': null,
+        },
       },
     }),
   );
   app.use(cookieParser());
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }));
   app.useGlobalFilters(new PrismaExcecaoFilter(app.get(HttpAdapterHost).httpAdapter));
-  if (config.get('NODE_ENV', { infer: true }) !== 'development') servirTelas(app, resolve(config.get('WEB_DIR', { infer: true })));
+  // Na Vercel as telas são entregues por ela, fora do servidor.
+  if (config.get('NODE_ENV', { infer: true }) !== 'development' && !process.env.VERCEL) servirTelas(app, resolve(config.get('WEB_DIR', { infer: true })));
   app.enableShutdownHooks();
 }
 

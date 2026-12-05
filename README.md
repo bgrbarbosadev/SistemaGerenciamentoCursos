@@ -1,18 +1,19 @@
 # Gestão de Cursos: Escola de Capacitação Ministerial
 
-Servidor em NestJS (`apps/api`) e telas em React (`apps/web`). No desenvolvimento, o banco é SQLite.
+Servidor em NestJS (`apps/api`) e telas em React (`apps/web`). O banco é PostgreSQL.
 
 ## Requisitos
 
-Node.js 22 ou superior.
+Node.js 22 e Docker (para o banco local).
 
 ## Primeira execução
 
 1. Instalar as dependências: `npm install`
 2. Se não existir `apps/api/.env`, copiar de `apps/api/.env.example` e preencher `JWT_SECRET`.
 3. Em `apps/api/.env`, preencher `SECRETARIA_NOME` e `SECRETARIA_EMAIL`.
-4. Criar o banco: `npm run db:migrate`
-5. Criar o usuário da secretaria: `npm run db:seed`. O link de primeiro acesso aparece no terminal.
+4. Subir o banco, com o Docker aberto: `npm run banco`
+5. Criar as tabelas: `npm run db:deploy`
+6. Criar o usuário da secretaria: `npm run db:seed`. O link de primeiro acesso aparece no terminal.
 
 ## Dados fictícios
 
@@ -42,7 +43,7 @@ Todos os certificados saem com as mesmas duas assinaturas. Coloque as imagens (P
 
 ## Dia a dia
 
-Em dois terminais:
+Com o Docker aberto, subir o banco uma vez (`npm run banco`) e, em dois terminais:
 
     npm run dev:api
     npm run dev:web
@@ -63,7 +64,7 @@ As rotas ficam em `rotas.tsx`; `main.tsx` só inicia a aplicação. Antes de cri
 
 ## Arquivos enviados
 
-Ficam em `apps/api/uploads` (variável `ARMAZENAMENTO_DIR`) e precisam entrar no backup junto com o banco. Hospedagens sem disco permanente, como a Vercel, exigirão uma implementação de armazenamento compatível com S3 antes da publicação.
+No computador, ficam em `apps/api/uploads` (variável `ARMAZENAMENTO_DIR`). Com `BLOB_READ_WRITE_TOKEN`, como na Vercel, vão para o Vercel Blob. O backup leva o banco e os anexos juntos.
 
 ## Certificado
 
@@ -75,14 +76,19 @@ O modelo genérico do PDF está em `apps/api/src/modules/certificado/certificado
     npm run test:e2e
     npm run build
 
-No Windows, pare a API antes do `npm run build`: em execução, ela bloqueia o arquivo do Prisma (erro `EPERM`).
+O teste de ponta a ponta precisa do banco no ar (`npm run banco`). No Windows, pare a API antes do `npm run build`: em execução, ela bloqueia o arquivo do Prisma (erro `EPERM`).
 
-## Banco de produção
+## Dados do antigo SQLite
 
-A definir (provavelmente PostgreSQL). Na troca: mudar o `provider` em `apps/api/prisma/schema.prisma`, apagar `prisma/migrations` e gerar a migração inicial no novo banco. Os dados do SQLite não são transferidos automaticamente.
+Quem usava a versão anterior copia os dados para um PostgreSQL **vazio** (depois de `npm run db:deploy`):
+
+    npm run migrar:sqlite
+
+Lê `apps/api/prisma/dev.db` sem alterá-lo. Backups `.bin` daquela versão não são aceitos pela atual.
 
 ## Documentação
 
 - [Roteiro de validação](docs/validacao.md)
-- [Guia de publicação e backup](docs/publicacao.md)
+- [Publicação na Vercel](docs/publicacao-vercel.md)
+- [Publicação em um computador próprio e backup](docs/publicacao.md)
 - Demais requisitos e modelos na pasta [docs](docs/)

@@ -1,70 +1,90 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { execFile } from 'node:child_process';
-import { createReadStream } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
-import { basename, join, resolve } from 'node:path';
-import { promisify } from 'node:util';
+import { Prisma } from '@prisma/client';
+import { setTimeout as esperar } from 'node:timers/promises';
+import { ArmazenamentoService } from '../../commons/armazenamento/armazenamento.service';
 import { auditar } from '../../commons/auditoria/auditar';
 import { PrismaService } from '../../commons/database/prisma.service';
 import type { Env } from '../../config/env';
 import type { Backup } from './backup.entity';
+import { empacotar, Pacote } from './formato';
+import { CHAVE_NO_BACKUP, NOME } from './regras';
+import { acessoA, TABELAS, Tabelas } from './tabelas';
 
-const NOME = /^backup-\d{8}-\d{6}\.bin$/;
-// A partir de dist/modules/backup.
-const API = resolve(__dirname, '../../..');
-const SCRIPT = resolve(API, '../../scripts/backup.mjs');
+const PASTA = 'backups/';
 
 @Injectable()
 export class BackupRepository {
+  private readonly logger = new Logger(BackupRepository.name);
+
   constructor(
     private readonly config: ConfigService<Env, true>,
     private readonly prisma: PrismaService,
+    private readonly armazenamento: ArmazenamentoService,
   ) {}
-
-  private get pasta() {
-    return resolve(API, this.config.get('BACKUP_DIR', { infer: true }) || '../../backups');
-  }
 
   /** Mais recentes primeiro. */
   async listar(): Promise<Backup[]> {
-    let nomes: string[];
-    try {
-      nomes = await readdir(this.pasta);
-    } catch (erro) {
-      if ((erro as NodeJS.ErrnoException).code === 'ENOENT') return [];
-      throw erro;
-    }
-    return Promise.all(
-      nomes.filter((n) => NOME.test(n)).sort().reverse().map(async (nome) => {
-        const { size, mtime } = await stat(join(this.pasta, nome));
-        return { nome, tamanho: size, data: mtime.toISOString() };
-      }),
-    );
+    return (await this.armazenamento.listar(PASTA))
+      .map(({ chave, tamanho, data }) => ({ nome: chave.slice(PASTA.length), tamanho, data: data.toISOString() }))
+      .filter((b) => NOME.test(b.nome))
+      .sort((a, b) => b.nome.localeCompare(a.nome));
   }
 
-  /** Executa o mesmo script do `npm run backup`. A senha vai por variável de ambiente, nunca na linha de comando. */
+  /** Gera o arquivo criptografado com o banco e os anexos, guarda e apaga os mais antigos. */
   async criar(senha: string): Promise<string> {
-    const { stdout } = await promisify(execFile)(process.execPath, [SCRIPT], {
-      env: { ...process.env, BACKUP_SENHA: senha },
-      timeout: 5 * 60_000,
-    });
-    const nome = /Backup criado: (.+\.bin)/.exec(stdout)?.[1];
-    if (!nome) throw new Error(`Resposta inesperada do backup: ${stdout}`);
-    return basename(nome);
+    const tabelas = await this.lerBanco();
+    const conteudo = await empacotar({ tabelas, arquivos: await this.lerArquivos(tabelas) }, senha);
+    let nome = nomeDeAgora();
+    // Dois backups no mesmo segundo teriam o mesmo nome.
+    while ((await this.listar()).some((b) => b.nome === nome)) {
+      await esperar(1000);
+      nome = nomeDeAgora();
+    }
+    await this.armazenamento.guardar(PASTA + nome, conteudo);
+    for (const antigo of (await this.listar()).slice(this.config.get('BACKUP_MANTER', { infer: true }))) {
+      await this.armazenamento.apagar(PASTA + antigo.nome);
+    }
+    return nome;
   }
 
-  async caminho(nome: string) {
-    if (!NOME.test(nome) || !(await this.listar()).some((b) => b.nome === nome)) return null;
-    return join(this.pasta, nome);
+  /** Nulo quando não é um backup guardado. */
+  async ler(nome: string): Promise<Buffer | null> {
+    return NOME.test(nome) ? this.armazenamento.lerTudo(PASTA + nome) : null;
   }
 
   async abrir(nome: string) {
-    const caminho = await this.caminho(nome);
-    return caminho ? createReadStream(caminho) : null;
+    if (!NOME.test(nome) || !(await this.listar()).some((b) => b.nome === nome)) return null;
+    return this.armazenamento.ler(PASTA + nome);
   }
 
   async registrar(acao: string, nome: string, autorId: string): Promise<void> {
     await auditar(this.prisma, autorId, acao, 'Backup', nome);
   }
+
+  /** Todas as tabelas, vistas no mesmo instante mesmo com o sistema em uso. */
+  private lerBanco(): Promise<Tabelas> {
+    return this.prisma.$transaction(
+      async (tx) => {
+        const tabelas = {} as Tabelas;
+        for (const tabela of TABELAS) tabelas[tabela] = await acessoA(tx, tabela).findMany();
+        return tabelas;
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 60_000, maxWait: 20_000 },
+    );
+  }
+
+  private async lerArquivos(tabelas: Tabelas): Promise<Pacote['arquivos']> {
+    const assinaturas = (await this.armazenamento.listar('assinaturas/')).map((a) => a.chave);
+    const chaves = [...tabelas.Arquivo.map((a) => String(a.chave)), ...assinaturas].filter((c) => CHAVE_NO_BACKUP.test(c));
+    const arquivos: Pacote['arquivos'] = [];
+    for (const chave of chaves) {
+      const dados = await this.armazenamento.lerTudo(chave);
+      if (dados) arquivos.push({ chave, dados });
+      else this.logger.warn(`Arquivo ausente no armazenamento, fora do backup: ${chave}`);
+    }
+    return arquivos;
+  }
 }
+
+const nomeDeAgora = () => `backup-${new Date().toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15)}.bin`;

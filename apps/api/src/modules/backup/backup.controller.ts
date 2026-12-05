@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, Param, Post, StreamableFile, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { Perfis } from '../../security/decorators/perfis.decorator';
 import { UsuarioAtual } from '../../security/decorators/usuario-atual.decorator';
@@ -8,8 +8,7 @@ import type { UsuarioAutenticado } from '../../security/usuario.entity';
 import { BackupService } from './backup.service';
 import { CriarBackupDto } from './dtos/criar-backup.dto';
 import { RestaurarBackupDto } from './dtos/restaurar-backup.dto';
-
-const TAMANHO_MAXIMO = 1024 ** 3;
+import { TAMANHO_MAXIMO } from './regras';
 
 @Perfis('SECRETARIA')
 @Controller('backup')
@@ -36,7 +35,7 @@ export class BackupController {
     @UsuarioAtual() usuario: UsuarioAutenticado,
   ) {
     try {
-      return await this.service.restaurar(dto, arquivo?.path, usuario);
+      return await this.service.restaurar(dto, arquivo && (await readFile(arquivo.path)), usuario);
     } finally {
       if (arquivo) await rm(arquivo.path, { force: true });
     }
